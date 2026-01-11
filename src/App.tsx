@@ -12,21 +12,29 @@ import './App.css'
 // Hint: Todo ควรมี property: id (number), text (string), 
 //       completed (boolean), createdAt (string)
 interface Todo {
-  // เติม properties ที่นี่
+  completed: unknown
+  id : number
+  text :string
+  complete : boolean
+  createdAt : string  
 }
 
 // TODO 2: สร้าง Type สำหรับ Filter
 // Hint: FilterType ควรเป็น 'all' | 'active' | 'completed'
-type FilterType = '' // แก้ไขให้ถูกต้อง
+type FilterType = 'all' | 'active' | 'completed'// แก้ไขให้ถูกต้อง
 
 function App() {
   // TODO 3: สร้าง State สำหรับเก็บรายการ todos
   // Hint: ใช้ useState<Todo[]> และโหลดข้อมูลจาก localStorage
-  const [todos, setTodos] = useState<Todo[]>([])
+ const [todos, setTodos] = useState<Todo[]>(() => {
+     const saved = localStorage.getItem('todos')
+     return saved ? JSON.parse(saved) : []
+   })
+  
 
   // TODO 4: สร้าง State สำหรับเก็บค่า input
   // Hint: ใช้ useState<string> เริ่มต้นเป็น string ว่าง
-  const [inputValue, setInputValue] = useState(/* เติมค่าเริ่มต้น */)
+  const [inputValue, setInputValue] = useState<string>(' ')
 
   // TODO 5: สร้าง State สำหรับเก็บ filter ปัจจุบัน
   // Hint: ใช้ useState<FilterType> เริ่มต้นเป็น 'all'
@@ -42,19 +50,35 @@ function App() {
   // Hint: ต้อง preventDefault, ตรวจสอบ inputValue ไม่ว่าง, 
   //       สร้าง newTodo object, อัพเดท todos, และ clear input
   const addTodo = (e: FormEvent<HTMLFormElement>) => {
-    // เติม code ที่นี่
+    e.preventDefault()
+    if (inputValue.trim() == '') {
+      return
+    }
+    const newTodo : Todo ={
+      id: Date.now(),
+      text: inputValue.trim(),
+      createdAt: new Date().toISOString(),
+      completed: false
+    }
+
+    setTodos([newTodo, ...todos])
+    setInputValue('')
   }
 
   // TODO 8: สร้างฟังก์ชัน toggleTodo สำหรับเปลี่ยนสถานะ completed
   // Hint: ใช้ map เพื่อหา todo ที่ตรงกับ id และ toggle completed
   const toggleTodo = (id: number) => {
     // เติม code ที่นี่
+    setTodos(todos.map(todo =>
+      todo.id === id? {...todo,completed: !todo.completed}: todo
+    ))
   }
 
   // TODO 9: สร้างฟังก์ชัน deleteTodo สำหรับลบรายการ
   // Hint: ใช้ filter เพื่อเอา todo ที่ไม่ตรงกับ id ออก
   const deleteTodo = (id: number) => {
     // เติม code ที่นี่
+    setTodos(todos.filter(todo => todo.id !== id))
   }
 
   // TODO 10: สร้างฟังก์ชัน clearCompleted สำหรับลบรายการที่เสร็จแล้วทั้งหมด
@@ -74,21 +98,25 @@ function App() {
 
   // TODO 12: นับจำนวน todo ที่เสร็จแล้วและยังไม่เสร็จ
   // Hint: ใช้ filter และ .length
-  const completedCount = 0 // แก้ไขให้ถูกต้อง
-  const activeCount = 0 // แก้ไขให้ถูกต้อง
+  const completedCount = todos.filter(t => t.complete).length // แก้ไขให้ถูกต้อง
+  const activeCount =  todos.length - completedCount // แก้ไขให้ถูกต้อง
 
   return (
     <div className="todo-container">
       <header className="todo-header">
         {/* TODO 13: เติมข้อความ header */}
-        <h1>{/* เติมหัวข้อ */}</h1>
-        <p className="subtitle">{/* เติม subtitle */}</p>
+        <h1>รายการสิ่งที่ต้องทำ</h1>
+        <p className="subtitle">จัดการงานของคุณอย่างเป็นระบบ</p>
       </header>
 
       {/* TODO 14: สร้าง form สำหรับเพิ่ม todo */}
       {<form onSubmit={addTodo} className="todo-form">
         <input
-          // สร้าง input สำหรับเพิ่ม todo
+          type = "text"
+          value = {inputValue}
+          onChange = {(e) => setInputValue(e.target.value)}
+          placeholder=' เพิ่มรายการใหม่... '
+          className='todo-input'
         />
         <button type="submit" className="add-btn">
           <span className="btn-icon">+</span>
@@ -99,16 +127,38 @@ function App() {
       {/* TODO 15: สร้างปุ่ม filter */}
       <div className="filter-tabs">
         {/* สร้างปุ่ม filter */}
+        <button
+          className = {`filter-btn ${filter ==='all' ? 'active' : '' }`}
+          onClick = {() => setFilter('all')}
+          >
+            ทั้งหมด({todos.length})
+        </button>
+         <button
+          className = {`filter-btn ${filter ==='active' ? 'active' : '' }`}
+          onClick = {() => setFilter('active')}
+          >
+            ยังไม่เสร็จ({activeCount})
+        </button>
+        <button
+          className = {`filter-btn ${filter ==='completed' ? 'active' : '' }`}
+          onClick = {() => setFilter('completed')}
+          >
+            เสร็จแล้ว({completed})
+        </button>
       </div>
 
       {/* TODO 16: แสดงรายการ todos */}
       <ul className="todo-list">
         {filteredTodos.length === 0 ? (
           // แสดง empty state เมื่อไม่มีรายการ
+          <li className = 'todo-list'>
+            {filteredTodos.length === 0 ? }
+          </li>
           <li className="empty-state">
             <div className="empty-icon">📝</div>
             <p>
               {/* TODO 17: แสดงข้อความตาม filter */}
+
             </p>
           </li>
         ) : (
@@ -132,7 +182,8 @@ function App() {
               <span className="todo-text">{/* เติม todo text */}</span>
               {/* TODO 21: สร้างปุ่มลบ */}
               <button 
-                // เติมการเรียก deleteTodo
+                 className = 'delete-btn'
+                 onclick ={() => deleteTodo}
               >
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2M10 11v6M14 11v6"/>
